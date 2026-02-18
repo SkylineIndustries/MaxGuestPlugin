@@ -1,21 +1,21 @@
 import resolve from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 import typescript from "@rollup/plugin-typescript";
-import { getConfigHome, getDocumentsFolder } from "platform-folders";
+import {getConfigHome, getDocumentsFolder} from "platform-folders";
 
 
 const options =
 {
-	/**
-	 * Change the file name of the output file here.
-	 */
-	filename: "MaxGuestPlugin_v2.1.0.js",
+    /**
+     * Change the file name of the output file here.
+     */
+    filename: "MaxGuestPlugin_v3.0.0.js",
 
-	/**
-	 * Determines in what build mode the plugin should be build. The default here takes
-	 * from the environment (ex. CLI arguments) with "development" as fallback.
-	 */
-	build: process.env.BUILD || "development"
+    /**
+     * Determines in what build mode the plugin should be build. The default here takes
+     * from the environment (ex. CLI arguments) with "development" as fallback.
+     */
+    build: process.env.BUILD || "development"
 };
 
 /**
