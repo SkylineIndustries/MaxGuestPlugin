@@ -20,7 +20,7 @@ export class WidgetFactory {
         };
     }
 
-    static button(x: number, y: number, width: number, height: number, image: number | IconName, text: string, name: string, tooltip: string = '', onclick: () => void): ButtonDesc {
+    static button(x: number, y: number, width: number, height: number, image: number | IconName, text: string, name: string, isPressed: boolean = false, tooltip: string = '', onclick: () => void): ButtonDesc {
         return {
             height: height,
             isDisabled: false,
@@ -30,7 +30,7 @@ export class WidgetFactory {
             type: "button",
             image: image,
             border: true,
-            isPressed: false,
+            isPressed: isPressed,
             x,
             y,
             text,
@@ -73,7 +73,7 @@ export class WidgetFactory {
         };
     }
 
-    static textbox(x: number, y: number, width: number, height: number, name: string, tooltip: string, onChange: (text: string) => void): TextBoxDesc {
+    static textbox(x: number, y: number, width: number, height: number, name: string, tooltip: string, text: string, onChange: (text: string) => void): TextBoxDesc {
         return {
             height: height,
             isDisabled: false,
@@ -83,6 +83,7 @@ export class WidgetFactory {
             type: "textbox",
             x,
             y,
+            text,
             name: name,
             onChange: onChange,
         };

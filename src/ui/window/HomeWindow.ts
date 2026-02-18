@@ -6,8 +6,8 @@ import {MaxGuestService} from "../../service/MaxGuestService";
 export class HomeWindow extends BaseWindow {
 
     override build(): WindowDesc {
-        const width = 420;
-        const height = 260;
+        const width = 220;
+        const height = 150;
         const service = MaxGuestService.getInstance();
         const isEnabled = service.getIsEnabled();
 
@@ -16,8 +16,10 @@ export class HomeWindow extends BaseWindow {
             classification: this.windowTag,
             width,
             height,
-            minWidth: 300,
-            minHeight: 200,
+            minWidth: width,
+            maxWidth: width,
+            minHeight: height,
+            maxHeight: height,
             colours: [1, 1],
             widgets: [
                 WidgetFactory.label(10, 20, 200, 14, "Max amount of allowed guests:"),
@@ -25,10 +27,11 @@ export class HomeWindow extends BaseWindow {
                 WidgetFactory.textbox(
                     10,
                     35,
-                    100,
-                    20,
+                    100, // TextBox behoudt 100 breedte
+                    20,  // TextBox behoudt 20 hoogte
                     "input_max_guests",
                     "enter max guests limit here",
+                    service.getMaxGuests().toString(),
                     (text: string) => {
                         const val = parseInt(text);
                         if (!isNaN(val)) {
@@ -37,24 +40,25 @@ export class HomeWindow extends BaseWindow {
                     }
                 ),
 
-                WidgetFactory.label(10, 70, 200, 14, "Status Plugin:"),
+                WidgetFactory.label(10, 65, 200, 14, "Status Plugin:"),
 
                 WidgetFactory.button(
                     10,
-                    85,
-                    150,
+                    80,
                     30,
-                    -1,
-                    isEnabled ? "STOP Plugin" : "START Plugin",
+                    30,
+                    isEnabled ? "rct1_open_on" : "rct1_close_on",
+                    '',
                     "btn_toggle_plugin",
-                    "click to toggle plugin",
+                    isEnabled,
+                    'press to toggle plugin',
                     () => {
                         const newState = !service.getIsEnabled();
                         service.setPluginEnabled(newState);
 
                         const widget = this.window?.findWidget<ButtonWidget>("btn_toggle_plugin");
                         if (widget) {
-                            widget.text = newState ? "STOP Plugin" : "START Plugin";
+                            widget.image = newState ? "rct1_open_on" : "rct1_close_on";
                             widget.isPressed = newState;
                         }
                     }

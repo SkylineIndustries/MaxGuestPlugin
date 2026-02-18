@@ -1,11 +1,10 @@
 export class MaxGuestService {
-    // Singleton instance container
     private static _instance: MaxGuestService;
 
-    private isEnabled: boolean = false;
+    private isServiceActive: boolean = false;
+
     private dailyCheckSub: IDisposable | undefined;
     private guestBlockerSub: IDisposable | undefined;
-
     private saveData: Configuration = context.getParkStorage();
 
     public static getInstance(): MaxGuestService {
@@ -13,6 +12,14 @@ export class MaxGuestService {
             this._instance = new MaxGuestService();
         }
         return this._instance;
+    }
+
+    /**
+     * Zorgt ervoor dat bij het opstarten de opgeslagen status wordt toegepast.
+     */
+    public init(): void {
+        const savedStatus = this.saveData.get<boolean>("isEnabled", false);
+        this.setPluginEnabled(savedStatus);
     }
 
     private onGuestGen = (args: GuestGenerationArgs): void => {
@@ -23,7 +30,7 @@ export class MaxGuestService {
     };
 
     private enforceLimit() {
-        const currentGuestCount = map.getAllEntities("guest").length;
+        const currentGuestCount = park.guests;
         const maxGuests = this.getMaxGuests();
 
         if (currentGuestCount >= maxGuests) {
@@ -31,23 +38,18 @@ export class MaxGuestService {
                 this.guestBlockerSub = context.subscribe("guest.generation", this.onGuestGen);
             }
         } else {
-            if (this.guestBlockerSub) {
-                this.guestBlockerSub.dispose();
-                this.guestBlockerSub = undefined;
-            }
+            this.clearGuestBlocker();
         }
     }
 
-    /**
-     * Schakelaar voor de hele service.
-     */
     public setPluginEnabled(shouldEnable: boolean): void {
-        // Geen verandering? Doe niks.
-        if (shouldEnable === this.isEnabled) return;
+        this.saveData.set("isEnabled", shouldEnable);
 
-        this.isEnabled = shouldEnable;
+        if (shouldEnable === this.isServiceActive) return;
 
-        if (this.isEnabled) {
+        this.isServiceActive = shouldEnable;
+
+        if (this.isServiceActive) {
             if (network.mode !== "client") {
                 this.dailyCheckSub = context.subscribe("interval.day", () => this.enforceLimit());
                 this.enforceLimit();
@@ -57,30 +59,33 @@ export class MaxGuestService {
         }
     }
 
-    private disposeAll(): void {
-        if (this.dailyCheckSub) {
-            this.dailyCheckSub.dispose();
-            this.dailyCheckSub = undefined;
-        }
-
+    private clearGuestBlocker(): void {
         if (this.guestBlockerSub) {
             this.guestBlockerSub.dispose();
             this.guestBlockerSub = undefined;
         }
     }
 
-    private getMaxGuests(): number {
-        return this.saveData.get("maxGuests") || 0;
+    private disposeAll(): void {
+        if (this.dailyCheckSub) {
+            this.dailyCheckSub.dispose();
+            this.dailyCheckSub = undefined;
+        }
+        this.clearGuestBlocker();
+    }
+
+    public getMaxGuests(): number {
+        return this.saveData.get<number>("maxGuests", 0);
     }
 
     public setMaxGuests(count: number): void {
         this.saveData.set("maxGuests", count);
-        if (this.isEnabled) {
+        if (this.isServiceActive) {
             this.enforceLimit();
         }
     }
 
     public getIsEnabled(): boolean {
-        return this.isEnabled;
+        return this.saveData.get<boolean>("isEnabled", false);
     }
 }
